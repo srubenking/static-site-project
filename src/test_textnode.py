@@ -1,6 +1,7 @@
 import unittest
 
 from textnode import TextNode, TextType, text_node_to_html_node
+from utils import split_nodes_delimiter
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -34,6 +35,40 @@ class TestTextNode(unittest.TestCase):
         link_node = TextNode("Click here!", TextType.LINK, url="boot.dev")
         link_html = text_node_to_html_node(link_node)
         self.assertEqual(link_html.to_html(), '<a href="boot.dev">Click here!</a>')
+    
+    def test_split(self):
+        test_nodes = [
+            TextNode("This is some **bold** text.", TextType.TEXT),
+            TextNode("This is some **multiword bold** text.", TextType.TEXT),
+            TextNode("This is some _italic_ text.", TextType.TEXT),
+        ]
+        bold_nodes = split_nodes_delimiter(test_nodes, "**", TextType.BOLD)
+        self.assertEqual(bold_nodes, [
+            TextNode("This is some ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" text.", TextType.TEXT),
+            TextNode("This is some ", TextType.TEXT),
+            TextNode("multiword bold", TextType.BOLD),
+            TextNode(" text.", TextType.TEXT),
+            TextNode("This is some _italic_ text.", TextType.TEXT)
+        ])
+        italic_nodes = split_nodes_delimiter(bold_nodes, "_", TextType.ITALIC)
+        self.assertEqual(italic_nodes, [
+            TextNode("This is some ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" text.", TextType.TEXT),
+            TextNode("This is some ", TextType.TEXT),
+            TextNode("multiword bold", TextType.BOLD),
+            TextNode(" text.", TextType.TEXT),
+            TextNode("This is some ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" text.", TextType.TEXT),
+        ])
+
+        with self.assertRaises(Exception) as context:
+            # missing closing delimiter example
+            bad_test = split_nodes_delimiter([TextNode("Where is the **closing delimiter?", TextType.TEXT)], "**", TextType.BOLD)
+        self.assertTrue("invalid markdown syntax, closing delimiter not found" in str(context.exception))
 
 
 if __name__ == "__main__":
