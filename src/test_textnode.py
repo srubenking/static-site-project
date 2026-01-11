@@ -1,7 +1,7 @@
 import unittest
 
 from textnode import TextNode, TextType, text_node_to_html_node
-from utils import split_nodes_delimiter
+from utils import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -70,6 +70,25 @@ class TestTextNode(unittest.TestCase):
             bad_test = split_nodes_delimiter([TextNode("Where is the **closing delimiter?", TextType.TEXT)], "**", TextType.BOLD)
         self.assertTrue("invalid markdown syntax, closing delimiter not found" in str(context.exception))
 
+    def test_extract_markdown_images(self):
+        test_text = (
+            "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)."
+            "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)."
+        )
+        matches = extract_markdown_images(test_text)
+        expected = [("rick roll", "https://i.imgur.com/aKaOqIh.gif"), ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")]
+
+        self.assertListEqual(matches, expected)
+
+    def test_extract_markdown_links(self):
+        test_text = (
+            "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)."
+            "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)."
+        )
+        matches = extract_markdown_links(test_text)
+        expected = [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
+
+        self.assertListEqual(matches, expected)
 
 if __name__ == "__main__":
     unittest.main()

@@ -26,7 +26,7 @@ class TextNode():
 
     def __repr__(self) -> str:
         return f"TextNode({self.text}, {self.text_type}, {self.url})"
-    
+
 def text_node_to_html_node(text_node):
     if type(text_node) != TextNode:
         raise Exception(f"text_node provided needs to be type TextNode and is instead type {type(text_node)}")
