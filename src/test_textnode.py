@@ -1,7 +1,7 @@
 import unittest
 
 from textnode import TextNode, TextType, text_node_to_html_node
-from utils import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
+from utils import split_nodes_delimiter, extract_markdown_images, extract_markdown_links, split_nodes_image, split_nodes_link, text_to_textnodes
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -89,6 +89,157 @@ class TestTextNode(unittest.TestCase):
         expected = [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
 
         self.assertListEqual(matches, expected)
+
+    def test_split_images(self):
+        images_node1 = TextNode(
+            "Some text and ![an image](http://image.url) and ![another image](http://wow.com) and maybe ![yet another image.](http://cool.beans)",
+            TextType.TEXT,
+            )
+        expected1 =[
+            TextNode("Some text and ", TextType.TEXT),
+            TextNode("an image", TextType.IMAGE, "http://image.url"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("another image", TextType.IMAGE, "http://wow.com"),
+            TextNode(" and maybe ", TextType.TEXT),
+            TextNode("yet another image.", TextType.IMAGE, "http://cool.beans"),
+        ]
+        self.assertListEqual(split_nodes_image([images_node1]), expected1)
+
+        images_node2 = TextNode(
+            "Some text and ![an image](http://image.url) and ![another image](http://wow.com) and maybe ![yet another image](http://cool.beans) with some plaintext after.",
+            TextType.TEXT,
+            )
+        expected2 =[
+            TextNode("Some text and ", TextType.TEXT),
+            TextNode("an image", TextType.IMAGE, "http://image.url"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("another image", TextType.IMAGE, "http://wow.com"),
+            TextNode(" and maybe ", TextType.TEXT),
+            TextNode("yet another image", TextType.IMAGE, "http://cool.beans"),
+            TextNode(" with some plaintext after.", TextType.TEXT),
+        ]
+
+        self.assertListEqual(split_nodes_image([images_node2]), expected2)
+
+        expected3 = expected1 + expected2
+        images_node3 = [images_node1, images_node2]
+        self.assertListEqual(split_nodes_image(images_node3), expected3)
+
+        self.assertListEqual(
+            split_nodes_image([TextNode("This node has no images.", TextType.TEXT)]),
+            [TextNode("This node has no images.", TextType.TEXT)]
+        )
+        
+        self.assertListEqual(
+            split_nodes_image(
+                [
+                    TextNode("This node has no images.", TextType.TEXT),
+                    TextNode("image", TextType.IMAGE, "image.url"),
+                    TextNode("bold text with ![image](url)", TextType.BOLD),
+                ]
+            ),
+            [
+                TextNode("This node has no images.", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "image.url"),
+                TextNode("bold text with ![image](url)", TextType.BOLD),
+            ]
+        )
+
+        mixed_node = TextNode(
+            "Some text and ![an image](http://image.url) and [a link](http://wow.com) and maybe ![another image](http://cool.beans) with some plaintext after.",
+            TextType.TEXT,
+            )
+        mixed_expected =[
+            TextNode("Some text and ", TextType.TEXT),
+            TextNode("an image", TextType.IMAGE, "http://image.url"),
+            TextNode(" and [a link](http://wow.com) and maybe ", TextType.TEXT),
+            TextNode("another image", TextType.IMAGE, "http://cool.beans"),
+            TextNode(" with some plaintext after.", TextType.TEXT),
+        ]
+
+        self.assertListEqual(split_nodes_image([mixed_node]), mixed_expected)
+
+    def test_split_links(self):
+        links_node1 = TextNode(
+            "Some text and [a link](http://link.url) and [another link](http://wow.com) and maybe [yet another link.](http://cool.beans)",
+            TextType.TEXT,
+            )
+        expected1 =[
+            TextNode("Some text and ", TextType.TEXT),
+            TextNode("a link", TextType.LINK, "http://link.url"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("another link", TextType.LINK, "http://wow.com"),
+            TextNode(" and maybe ", TextType.TEXT),
+            TextNode("yet another link.", TextType.LINK, "http://cool.beans"),
+        ]
+        self.assertListEqual(split_nodes_link([links_node1]), expected1)
+
+        links_node2 = TextNode(
+            "Some text and [a link](http://link.url) and [another link](http://wow.com) and maybe [yet another link](http://cool.beans) with some plaintext after.",
+            TextType.TEXT,
+            )
+        expected2 =[
+            TextNode("Some text and ", TextType.TEXT),
+            TextNode("a link", TextType.LINK, "http://link.url"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("another link", TextType.LINK, "http://wow.com"),
+            TextNode(" and maybe ", TextType.TEXT),
+            TextNode("yet another link", TextType.LINK, "http://cool.beans"),
+            TextNode(" with some plaintext after.", TextType.TEXT),
+        ]
+        self.assertListEqual(split_nodes_link([links_node2]), expected2)
+
+        expected3 = expected1 + expected2
+        links_node3 = [links_node1, links_node2]
+        self.assertListEqual(split_nodes_link(links_node3), expected3)
+
+        self.assertListEqual(
+            split_nodes_link([TextNode("This node has no links.", TextType.TEXT)]),
+            [TextNode("This node has no links.", TextType.TEXT)]
+        )
+        
+        self.assertListEqual(
+            split_nodes_link(
+                [
+                    TextNode("This node has no links.", TextType.TEXT),
+                    TextNode("link", TextType.LINK, "link.url"),
+                    TextNode("bold text with [link](url)", TextType.BOLD),
+                ]
+            ),
+            [
+                TextNode("This node has no links.", TextType.TEXT),
+                TextNode("link", TextType.LINK, "link.url"),
+                TextNode("bold text with [link](url)", TextType.BOLD),
+            ]
+        )
+
+        mixed_node = TextNode(
+            "Some text and ![an image](http://image.url) and [a link](http://wow.com) and maybe ![another image](http://cool.beans) with some plaintext after.",
+            TextType.TEXT,
+            )
+        mixed_expected =[
+            TextNode("Some text and ![an image](http://image.url) and ", TextType.TEXT),
+            TextNode("a link", TextType.LINK, "http://wow.com"),
+            TextNode(" and maybe ![another image](http://cool.beans) with some plaintext after.", TextType.TEXT),
+        ]
+
+        self.assertListEqual(split_nodes_link([mixed_node]), mixed_expected)
+    
+    def test_textnodes(self):
+        test_string = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        expected = [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("text", TextType.BOLD),
+            TextNode(" with an ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" word and a ", TextType.TEXT),
+            TextNode("code block", TextType.CODE),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode(" and a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, "https://boot.dev"),
+        ]
+        self.assertListEqual(text_to_textnodes(test_string), expected)
 
 if __name__ == "__main__":
     unittest.main()
