@@ -118,3 +118,13 @@ def text_to_textnodes(text):
         nodes_list = split_nodes_delimiter(nodes_list, delimiter, text_types[delimiter])
     
     return nodes_list
+
+def markdown_to_blocks(markdown):
+    # takes a raw markdown string (full document) as input, returns a list of "blocks"
+    blocks = markdown.split("\n\n")
+    new_blocks = []
+    for block in blocks:
+        if block != "":
+            new_blocks.append(block.strip())
+
+    return new_blocks
