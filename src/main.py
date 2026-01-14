@@ -1,6 +1,6 @@
 from textnode import TextType, TextNode, text_node_to_html_node
 from htmlnode import HTMLNode, LeafNode, ParentNode
-from utils import split_nodes_image
+from inline_markdown import split_nodes_image
 
 def main():
     test = TextNode("This is some anchor text", "link", "https://www.boot.dev")
