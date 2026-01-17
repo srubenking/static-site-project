@@ -35,8 +35,8 @@ This is the same paragraph on a new line
         This is another paragraph with _italic_ text and `code` here
         This is the same paragraph on a new line
 
-        > This is a quote block
-        > that has two lines
+        >This is a quote block
+        >that has two lines
 
         ```
         this is a code block
@@ -51,7 +51,7 @@ This is the same paragraph on a new line
         3. from 1 to 3
         """
         clean_header = "# Header 1"
-        clean_quote = "> This is a quote block\n> that has two lines"
+        clean_quote = ">This is a quote block\n>that has two lines"
         clean_code = "```\nthis is a code block\nwith all sorts of nefarious code\n```"
         clean_ulist = "- This is a list\n- with multiple items"
         clean_olist = "1. this list\n2. is ordered\n3. from 1 to 3"
@@ -65,7 +65,7 @@ This is the same paragraph on a new line
         self.assertEqual(block_to_block_type(clean_para), BlockType.PARA)
 
         bad_header = "# Header 1\n# Header 2"
-        bad_quote = "> This is a quote block\nthat has two lines"
+        bad_quote = ">This is a quote block\nthat has two lines"
         bad_code = "```\nthis is a code block\nwith all sorts of nefarious code\n`"
         bad_ulist_1 = "- This is a list\nwith multiple items"
         bad_ulist_2 = "- This is a list\n-with multiple items"
@@ -78,7 +78,7 @@ This is the same paragraph on a new line
 
         with self.assertRaises(Exception) as quote_context:
             bad_quote_test = block_to_block_type(bad_quote)
-        self.assertTrue("misformatted quote block - expecting '> ' at start of each line" in str(quote_context.exception))
+        self.assertTrue("misformatted quote block - expecting '>' at start of each line" in str(quote_context.exception))
 
         self.assertNotEqual(block_to_block_type(bad_code), BlockType.CODE)
 

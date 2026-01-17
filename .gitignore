@@ -210,3 +210,4 @@ __marimo__/
 static-site-project.code-workspace
 main.sh
 test.sh
+public/

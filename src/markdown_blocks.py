@@ -27,9 +27,9 @@ def block_to_block_type(md_block):
 
     heading = re.compile(r"(#{1,6} )(.*)")
     code_block = re.compile(r"(```)([\s\S]*)\1")
-    quote_block = re.compile(r"(> )(.*)")
+    quote_block = re.compile(r"(>)(.*)")
     un_list = re.compile(r"(- )(.*)")
-    or_list = re.compile(r"(\d. )(.*)")
+    or_list = re.compile(r"(\d\. )(.*)")
 
     if heading.match(md_block):
         if "\n" in md_block:
@@ -41,7 +41,7 @@ def block_to_block_type(md_block):
         quote_lines = md_block.split("\n")
         for line in quote_lines:
             if not quote_block.match(line):
-                raise Exception("misformatted quote block - expecting '> ' at start of each line")
+                raise Exception("misformatted quote block - expecting '>' at start of each line")
         block_type = BlockType.QUOTE
     elif un_list.match(md_block):
         un_list_lines = md_block.split("\n")
