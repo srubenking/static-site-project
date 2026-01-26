@@ -42,6 +42,7 @@ def block_to_html_node(block):
             text = " ".join(lines)
             if has_children(text):
                 children = text_to_children(text)
+                ## bootdev doesn't like <blockquote><p></p></blockquote> format even though it's valid
                 paragraph = ParentNode(tag="p", children=children)
                 return ParentNode(tag="blockquote", children=[paragraph])
             else:
