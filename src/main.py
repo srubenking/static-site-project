@@ -5,10 +5,17 @@ from markdown_conversion import markdown_to_html_node, extract_title
 from make_page import generate_page, generate_pages_recursive
 from write import copy_files
 from bootdev_format import recursive_bootdev_format
+import sys
 
 def main():
+    if len(sys.argv) > 1:
+        basepath = sys.argv[1]
+    else:
+        basepath = "/"
+    
+    
     copy_files()
-    generate_pages_recursive("content", "template.html", "public")
+    generate_pages_recursive("content", "template.html", "public", basepath)
     recursive_bootdev_format()
 
 if __name__ == "__main__":

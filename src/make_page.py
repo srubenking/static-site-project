@@ -2,7 +2,7 @@ from markdown_conversion import markdown_to_html_node, extract_title
 from write import copy_files
 import os
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     valid_dest = os.path.isdir(os.path.dirname(dest_path))
@@ -27,11 +27,13 @@ def generate_page(from_path, template_path, dest_path):
 
     result = template.replace("{{ Title }}", title)
     result = result.replace("{{ Content }}", html)
+    result = result.replace('href="/', f'href="{basepath}')
+    result = result.replace('src="/', f'src="{basepath}')
 
     with open(dest_path, "w") as f:
         f.write(result)
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     valid_dir = os.path.isdir(dir_path_content)
 
     if not valid_dir:
@@ -46,7 +48,7 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
         if os.path.isdir(item_path):
             os.mkdir(item_dest)
             # recursively go deeper here
-            generate_pages_recursive(item_path, template_path, item_dest)
+            generate_pages_recursive(item_path, template_path, item_dest, basepath)
         elif os.path.isfile(item_path):
             item_dest = os.path.normpath(os.path.join(os.path.dirname(item_dest), "index.html"))
-            generate_page(item_path, template_path, item_dest)
+            generate_page(item_path, template_path, item_dest, basepath)

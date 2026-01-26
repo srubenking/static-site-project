@@ -211,4 +211,3 @@ static-site-project.code-workspace
 /.vscode/
 main.sh
 test.sh
-/public/
