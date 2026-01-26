@@ -39,7 +39,8 @@ def block_to_html_node(block):
             pattern = re.compile(r"(?<=>).*")
             lines = pattern.findall(block)
             # removing newlines for now to match notes from course
-            text = " ".join(lines)
+            text = " ".join(lines).strip()
+            
             if has_children(text):
                 children = text_to_children(text)
                 ## bootdev doesn't like <blockquote><p></p></blockquote> format even though it's valid

@@ -30,3 +30,23 @@ def generate_page(from_path, template_path, dest_path):
 
     with open(dest_path, "w") as f:
         f.write(result)
+
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    valid_dir = os.path.isdir(dir_path_content)
+
+    if not valid_dir:
+        raise Exception(f"Error: Content dir {dir_path_content} is invalid")
+    
+    current_path = os.path.abspath(dir_path_content)
+    list_dir = os.listdir(current_path)
+
+    for item in list_dir:
+        item_path = os.path.normpath(os.path.join(current_path, item))
+        item_dest = os.path.normpath(os.path.join(dest_dir_path, item))
+        if os.path.isdir(item_path):
+            os.mkdir(item_dest)
+            # recursively go deeper here
+            generate_pages_recursive(item_path, template_path, item_dest)
+        elif os.path.isfile(item_path):
+            item_dest = os.path.normpath(os.path.join(os.path.dirname(item_dest), "index.html"))
+            generate_page(item_path, template_path, item_dest)
