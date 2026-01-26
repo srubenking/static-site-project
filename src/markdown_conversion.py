@@ -1,4 +1,4 @@
-import re
+import regex as re
 from htmlnode import *
 from textnode import *
 from markdown_blocks import *
@@ -10,6 +10,14 @@ def markdown_to_html_node(markdown):
     for block in block_list:
         root_parent.children.append(block_to_html_node(block))
     return root_parent
+
+def extract_title(markdown):
+    pattern = re.compile(r"(?<=# ).*")
+    headers = pattern.findall(markdown)
+    if headers == []:
+        raise Exception("Error: Missing h1 header for title")
+    title = headers[0].strip()
+    return title
 
 def block_to_html_node(block):
     match block_to_block_type(block):

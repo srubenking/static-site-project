@@ -1,5 +1,5 @@
 from enum import Enum
-import re
+import regex as re
 
 class BlockType(Enum):
     PARA = "paragraph"

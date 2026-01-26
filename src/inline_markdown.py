@@ -1,5 +1,5 @@
 from textnode import *
-import re
+import regex as re
 
 def split_nodes_delimiter(old_nodes, delimiter, text_type):
     new_nodes = []
