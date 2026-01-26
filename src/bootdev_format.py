@@ -10,7 +10,7 @@ def remove_blockquote_p(file):
     with open(file, "w") as f:
         f.write(new_contents)
 
-def recursive_bootdev_format(dir="public"):
+def recursive_bootdev_format(dir="docs"):
     current_path = os.path.abspath(dir)
     valid_dir = os.path.isdir(current_path)
 

@@ -1,7 +1,7 @@
 import os
 import shutil
 
-def copy_files(source="./static", target="./public"):
+def copy_files(source="./static", target="docs"):
     # first delete the contents of public
     valid_source = os.path.isdir(source)
 
