@@ -13,9 +13,8 @@ def main():
     else:
         basepath = "/"
     
-    
-    copy_files()
-    generate_pages_recursive("content", "template.html", "public", basepath)
+    copy_files(target="docs")
+    generate_pages_recursive("content", "template.html", "docs", basepath)
     recursive_bootdev_format()
 
 if __name__ == "__main__":
